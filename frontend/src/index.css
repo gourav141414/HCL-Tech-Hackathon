@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+
+/* Colours and font from DESIGN.md */
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --color-floor: #edf0f1;
+  --color-paper: #ffffff;
+  --color-ink: #17242d;
+  --color-slate: #52616b;
+  --color-line: #cfd6d9;
+  --color-petrol: #1f5a70;
+  --color-red: #b3261e;
+  --color-amber: #8a5300;
+}
+
+@layer base {
+  body {
+    background: var(--color-floor);
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-petrol);
+    outline-offset: 2px;
+  }
+}
+
+/* The one animation in the app: the runway bars draw when it opens. */
+@keyframes runway-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@utility runway-draw {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: runway-draw 700ms ease-out;
+  }
+}
+
+/* Solid means we are sure, hatched means we are not. */
+@utility rule-sure {
+  height: 5px;
+  background: var(--color-petrol);
+}
+
+@utility rule-estimate {
+  height: 5px;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--color-petrol) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@utility fill-estimate {
+  background:
+    repeating-linear-gradient(115deg, var(--color-petrol) 0 1.5px, transparent 1.5px 5px),
+    color-mix(in srgb, var(--color-petrol) 12%, var(--color-paper));
+}

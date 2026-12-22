@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Source of hld.png. After a change, take a new screenshot at 1920 x 1080. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>High-level design</title>
+<style>
+  @font-face { font-family: Barlow; font-weight: 400; src: url(../frontend/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2); }
+  @font-face { font-family: Barlow; font-weight: 500; src: url(../frontend/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(../frontend/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; position: relative; background: #edf0f1; color: #17242d; font: 20px/25px Barlow, system-ui, sans-serif; }
+  body > * { position: absolute; }
+  h1 { left: 60px; top: 24px; font-size: 40px; line-height: 48px; font-weight: 600; }
+  .zone { top: 88px; padding-bottom: 8px; font-size: 22px; line-height: 28px; font-weight: 600; border-bottom: 4px solid #1f5a70; }
+  .zone span { font-weight: 400; color: #52616b; }
+  .box { background: #fff; border: 2px solid #17242d; padding: 14px 16px; }
+  .box h2 { font-size: 22px; line-height: 27px; font-weight: 600; }
+  .box h3 { font-size: 20px; line-height: 25px; font-weight: 600; margin-top: 12px; }
+  .box section { position: absolute; left: 0; right: 0; height: 172px; padding: 0 16px; border-top: 1px solid #cfd6d9; }
+  .box section:nth-of-type(1) { top: 78px; }
+  .box section:nth-of-type(2) { top: 254px; }
+  .box section:nth-of-type(3) { top: 430px; }
+  .box p { color: #17242d; }
+  .tech { color: #52616b !important; }
+  .label { color: #52616b; background: #edf0f1; padding: 0 8px; }
+  .stop { width: 250px; }
+  .stop b { display: block; font-size: 24px; line-height: 30px; font-weight: 600; }
+</style>
+
+<h1>How the supply risk app works, end to end</h1>
+
+<div class="zone" style="left:60px;width:1266px">Calculated once, when the data is loaded <span>(about 5 seconds)</span></div>
+<div class="zone" style="left:1376px;width:484px">On every page view <span>(under 0.02 seconds)</span></div>
+
+<svg width="1920" height="1080" fill="none" stroke="#17242d" stroke-width="2.5">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17242d" stroke="none"/></marker>
+  </defs>
+  <g marker-end="url(#a)">
+    <path d="M260 405H294"/>
+    <path d="M546 405H580"/>
+    <path d="M852 405H886"/>
+    <path d="M1150 405H1184"/>
+    <path d="M1326 405H1374"/>
+    <path d="M1326 728H1374"/>
+    <path d="M1626 728H1660"/>
+    <path d="M1019 606V638"/>
+    <path d="M1150 728H1184"/>
+    <path d="M421 208V172H1019V206"/>
+    <path d="M421 816V850H1256V830"/>
+    <path d="M1626 405H1660"/>
+    <path d="M1643 405V271H1660"/>
+    <path d="M1643 405V543H1660"/>
+  </g>
+  <!-- database -->
+  <path d="M1186 232V804C1186 817 1217 828 1256 828S1326 817 1326 804V232" fill="#fff"/>
+  <ellipse cx="1256" cy="232" rx="70" ry="24" fill="#fff"/>
+  <!-- one product followed along the bottom -->
+  <path d="M70 932H1672" stroke="#1f5a70" stroke-width="5"/>
+  <g fill="#edf0f1" stroke="#1f5a70" stroke-width="5">
+    <circle cx="70" cy="932" r="9"/><circle cx="306" cy="932" r="9"/><circle cx="592" cy="932" r="9"/>
+    <circle cx="898" cy="932" r="9"/><circle cx="1386" cy="932" r="9"/><circle cx="1672" cy="932" r="9" fill="#1f5a70"/>
+  </g>
+</svg>
+
+<div class="label" style="left:552px;top:159px">supplier orders, receipts and notices</div>
+<div class="label" style="left:580px;top:837px">cleaned data, documents and the problems found</div>
+
+<div class="box" style="left:60px;top:208px;width:200px;height:608px">
+  <h2>Supplied data</h2><p class="tech">One Excel file</p>
+  <section><h3>Orders and stock</h3><p>2,700 daily records: 10 products in 3 warehouses</p></section>
+  <section><h3>Supplier orders</h3><p>540 orders from 6 suppliers</p></section>
+  <section><h3>Documents</h3><p>20 supplier notices, policies and memos</p></section>
+</div>
+
+<div class="box" style="left:296px;top:208px;width:250px;height:608px">
+  <h2>1. Load and check</h2><p class="tech">Python, pandas</p>
+  <section><h3>Validate</h3><p>Stops if a sheet, date or number is broken. The old results stay.</p></section>
+  <section><h3>Flag problems</h3><p>101 found, such as 37 missing order counts. A gap stays a gap and never becomes zero.</p></section>
+  <section><h3>Mark old documents</h3><p>2 of the 20 are out of date, so we do not rely on them.</p></section>
+</div>
+
+<div class="box" style="left:582px;top:208px;width:270px;height:608px">
+  <h2>2. Forecast demand</h2><p class="tech">pandas, scikit-learn</p>
+  <section><h3>Predict 14 days</h3><p>Uses recent orders, with newer days counting more, and the day of the week.</p></section>
+  <section><h3>Test it on the past</h3><p>5 methods on 6 past weeks. Ours was off by 11.6%. The best ML model ties, so we kept the simpler one.</p></section>
+  <section><h3>Handle a sudden jump</h3><p>If orders jump by 30% or more, shows three cases: fades, holds or grows.</p></section>
+</div>
+
+<div class="box" style="left:888px;top:208px;width:262px;height:398px">
+  <h2>3. Find shortages</h2><p class="tech">Python</p>
+  <section style="height:auto"><h3>Three supply cases</h3><p>Nothing arrives, open orders arrive, or weekly deliveries continue.</p></section>
+  <section style="top:206px;height:auto"><h3>Check day by day</h3><p>Stock + deliveries − orders. Ranks products and marks each warehouse Critical, High, Watch or OK.</p></section>
+</div>
+<div class="box" style="left:888px;top:640px;width:262px;height:176px">
+  <h2>4. List options</h2><p>Move stock, wait or buy, with dates and cost. Checks how much P101 we can promise.</p>
+</div>
+
+<div style="left:1200px;top:276px;width:116px">
+  <p style="font-size:22px;line-height:27px;font-weight:600">Database</p><p class="tech">SQLite</p>
+  <p style="margin-top:20px">One file with 21 tables</p>
+  <p style="margin-top:20px">Replaced in one step, so a failed load changes nothing</p>
+</div>
+
+<div class="box" style="left:1376px;top:208px;width:250px;height:398px">
+  <h2>Read-only API</h2><p class="tech">FastAPI</p>
+  <section style="height:auto">
+    <h3>Ranked risks</h3><p class="tech">/api/risks</p>
+    <h3>Product forecast</h3><p class="tech">/api/forecasts/P108</p>
+    <h3>Options and promises</h3><p class="tech">/api/options/P108</p>
+    <h3>Accuracy and data problems</h3><p class="tech">/api/evaluation, /api/data-issues</p>
+  </section>
+</div>
+<div class="box" style="left:1376px;top:640px;width:250px;height:176px">
+  <h2>5. Answer questions</h2><p class="tech">/api/ask</p><p>Joins our numbers with supplier messages, and shows every source.</p>
+</div>
+
+<div class="box" style="left:1662px;top:208px;width:198px;height:126px"><h2>Risk overview</h2><p>What will run out, and where?</p></div>
+<div class="box" style="left:1662px;top:344px;width:198px;height:126px"><h2>Product page</h2><p>How bad is it, and what can we do?</p></div>
+<div class="box" style="left:1662px;top:480px;width:198px;height:126px"><h2>Evidence</h2><p>Why should we trust this?</p></div>
+<div class="box" style="left:1662px;top:640px;width:198px;height:176px"><h2>Ask</h2><p>What do the numbers and documents say together?</p></div>
+
+<div style="left:60px;top:884px;font-size:22px;line-height:28px;font-weight:600">Follow one product: P108</div>
+<div class="stop" style="left:60px;top:948px;width:210px"><b>0 in stock</b>in all 3 warehouses on 28 September</div>
+<div class="stop" style="left:296px;top:948px"><b>2 orders unconfirmed</b>and weeks past their promised dates</div>
+<div class="stop" style="left:582px;top:948px;width:280px"><b>867 orders expected</b>from 29 September to 5 October</div>
+<div class="stop" style="left:888px;top:948px;width:430px"><b>867 short, Critical</b>and still the most short if open orders or weekly deliveries arrive</div>
+<div class="stop" style="left:1376px;top:948px"><b>First on the list</b>when the app opens</div>
+<div class="stop" style="left:1662px;top:948px;width:200px"><b>Planner decides</b>The app only advises</div>
+<div style="left:60px;top:1040px;color:#52616b">Screens: React and Tailwind CSS. Once installed, it all runs on one laptop without internet. 283 automated tests.</div>
+</html>
